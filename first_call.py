@@ -11,9 +11,9 @@ client = OpenAI(
 )
 
 response = client.chat.completions.create(
-    model="gemini-3.8-flash",
+    model="gemini-4-hydrogen",
     messages=[
-        {"role": "user", "content": "Explain what an API is in 2 sentences."}
+        {"role": "user", "content": "Tell me about harness in AI clearly in few lines"}
     ],
 )
 
