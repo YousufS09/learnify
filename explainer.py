@@ -6,11 +6,11 @@ from openai import OpenAI
 load_dotenv()
 
 client = OpenAI(
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    api_key=os.getenv("GEMINI_API_KEY"),
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
 )
 
-MODEL = "gemini-4-hydrogen"
+MODEL = "openai/gpt-oss-120b"
 
 # The SYSTEM prompt: the AI's permanent role and rules
 SYSTEM_PROMPT = """You are a patient, expert teacher.

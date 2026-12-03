@@ -8,16 +8,15 @@ from tavily import TavilyClient
 load_dotenv()
 
 llm = OpenAI(
-    base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-    api_key=os.getenv("GEMINI_API_KEY"),
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
     timeout=60,
     max_retries=2,
 )
 tavily = TavilyClient(api_key=os.getenv("TAVILY_API_KEY"))
-MODEL = "gemini-4-hydrogen"
+MODEL = "openai/gpt-oss-120b"
 
 WEIGHTS = {"relevance": 0.3, "quality": 0.3, "trust": 0.2, "level": 0.2}
-
 
 def ask_json(prompt):
     response = llm.chat.completions.create(
@@ -27,7 +26,19 @@ def ask_json(prompt):
     )
     text = response.choices[0].message.content.strip()
     text = text.replace("```json", "").replace("```", "").strip()
-    return json.loads(text)
+    for attempt in range(3):
+        try:
+            return json.loads(text)
+        except json.JSONDecodeError:
+            print("Reply was not valid JSON, retrying...")
+            response = llm.chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.2,
+            )
+            text = response.choices[0].message.content.strip()
+            text = text.replace("```json", "").replace("```", "").strip()
+    raise ValueError("Gemini did not return valid JSON after 3 tries")
 
 
 def make_queries(topic, level):
